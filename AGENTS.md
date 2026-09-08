@@ -121,6 +121,18 @@ interna sim.
   `--json` é texto formatado, sem contrato formal. Segue a mesma decisão de idioma do resto do
   projeto: código (nomes de módulos, campos do payload, `error.code`) estruturado em inglês,
   mensagens voltadas ao usuário (`error.message`, texto humano) em PT-BR.
+- Inicialização em segundo plano (issue/feature `002-background-startup`, flag `--minimized`):
+  reconhecida em `cli.dispatch.extract_minimized_flag(argv)`, chamada pelo entrypoint *antes* de
+  `is_cli_invocation()` — remove `--minimized` de `sys.argv[1:]` (em qualquer posição) e devolve
+  `argv` sem a flag, para que ela nunca chegue aos subparsers de `status`/`connect`/`disconnect`
+  (nenhum deles a declara) nem afete o dispatch CLI vs GUI. No modo GUI, o booleano resultante é
+  passado como `VpnApp(minimized=...)`; em `VpnApp.do_activate()` isso só condiciona a chamada
+  `self.win.show_all()` — a janela continua sendo construída normalmente, assim como o tray
+  (`TrayIndicator`), `controller.initialize()` e o `tick()` periódico, então o ícone de bandeja
+  reflete o estado real da VPN (incluindo reattach) mesmo sem a janela visível, e "Mostrar" no
+  menu de bandeja (`show_win()` → `self.win.present()`) reabre a janela normalmente a qualquer
+  momento. Não é persistido em disco — determinado exclusivamente pela flag em cada invocação
+  (mesma decisão de design de `--json`: booleano de presença/ausência, sem valor associado).
 - Persistência de estado do app (não da VPN em si), via `services/runtime_paths.py`:
   - `~/.config/openfortivpn-gui/state.json` — último perfil usado e interface de reattach
     (`JsonAppStateStore`).
@@ -188,3 +200,30 @@ já existente via `xvfb-run`, se disponível), ativa a `VpnApp` real com
 `application_id="local.openfortivpn.gui.dev"` (não colide com uma instância de produção) e
 salva um screenshot PNG da janela principal. Não conecta nenhuma VPN de verdade — só renderiza
 a UI. Útil para verificar mudanças de CSS/layout sem precisar de display físico.
+
+## Widget de Plasma (`plasma-widget/`)
+
+Componente independente (issue/feature `003-kde-plasma-widget`): um plasmoid nativo do KDE
+Plasma 6, em QML puro, empacotado em `plasma-widget/package/`
+(`KPlugin.Id = "local.openfortivpn.gui.widget"`). Não faz parte da árvore de import Python do
+projeto — roda dentro do processo `plasmashell` do usuário, em processo separado da aplicação
+GTK, e se comunica com ela **exclusivamente** invocando `openfortivpn-gui status/connect/
+disconnect --json` como processo externo (via o `DataSource` do engine `"executable"` do módulo
+QML `org.kde.plasma.plasma5support`) — nunca lê arquivos internos de estado da aplicação
+principal (`~/.config/openfortivpn-gui/*`) nem depende de D-Bus.
+
+- Um único botão de power, com 4 estados visuais: desconectado / conectando / conectado / erro
+  (`contents/ui/PowerButtonVisual.qml`, reusado tanto no ícone do painel quanto na área de
+  trabalho). Sem lista de perfis, histórico ou tema próprios — deliberadamente minimalista.
+- `contents/ui/CliRunner.qml` encapsula a invocação assíncrona da CLI com timeout por comando
+  (matando o processo via `disconnectSource()` se estourar); `contents/ui/main.qml` é a máquina
+  de estados do widget (polling de `status --json` a cada 4s, resolução de perfil por clique,
+  tratamento de erro); `contents/ui/configGeneral.qml` + `contents/config/main.xml` implementam
+  o painel de configurações por instância (`UseDefaultProfile`/`FixedProfile` — perfil padrão
+  atual, resolvido a cada clique sem cache, ou um perfil fixo escolhido pelo nome).
+- Instalação/teste manual: `kpackagetool6 --type Plasma/Applet --install plasma-widget/package`
+  — sem etapa de build (só QML/JSON/XML interpretados pelo `plasmashell`). Roteiro completo de
+  validação em `specs/003-kde-plasma-widget/quickstart.md`.
+- Documentação completa de arquitetura e decisões (versão do Plasma, timeouts, mapeamento de
+  `error.code` → tooltip PT-BR) em `specs/003-kde-plasma-widget/` (`plan.md`, `research.md`,
+  `data-model.md`, `contracts/plasmoid-cli-contract.md`).
