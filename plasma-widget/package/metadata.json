@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Samuel Dias"
+            }
+        ],
+        "Category": "System",
+        "Description": "Botão para ligar/desligar a VPN openfortivpn a partir do painel ou da área de trabalho",
+        "Description[pt_BR]": "Botão para ligar/desligar a VPN openfortivpn a partir do painel ou da área de trabalho",
+        "EnabledByDefault": true,
+        "Icon": "network-vpn",
+        "Id": "local.openfortivpn.gui.widget",
+        "License": "MIT",
+        "Name": "openfortivpn-gui",
+        "Name[pt_BR]": "openfortivpn-gui",
+        "Version": "1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml",
+    "X-Plasma-NotificationArea": "true"
+}
