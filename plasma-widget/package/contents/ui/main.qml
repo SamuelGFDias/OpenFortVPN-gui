@@ -34,8 +34,8 @@ PlasmoidItem {
     property var lastKnownProfiles: []
 
     Plasmoid.icon: "network-vpn"
-    Plasmoid.toolTipMainText: i18n("VPN — openfortivpn-gui")
-    Plasmoid.toolTipSubText: root._tooltipText()
+    toolTipMainText: i18n("VPN — openfortivpn-gui")
+    toolTipSubText: root._tooltipText()
 
     preferredRepresentation: compactRepresentation
 
