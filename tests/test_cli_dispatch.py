@@ -1,6 +1,6 @@
 import pytest
 
-from cli.dispatch import build_parser, is_cli_invocation, main
+from cli.dispatch import build_parser, extract_minimized_flag, is_cli_invocation, main
 
 # Testa só parsing de argv e a decisão CLI vs GUI (tasks.md T019) — sem tocar no
 # controller real (cli.wiring.build_controller() só é chamado depois de um parse bem
@@ -78,4 +78,42 @@ def test_dispatch_disconnect_subparser():
     args = parser.parse_args(["disconnect", "--json"])
 
     assert args.command == "disconnect"
+    assert args.json is True
+
+
+# extract_minimized_flag (specs/002-background-startup) — extração de --minimized de argv,
+# em qualquer posição, antes de is_cli_invocation()/build_parser() rodarem.
+
+
+def test_extract_minimized_flag_ausente():
+    assert extract_minimized_flag([]) == (False, [])
+    assert extract_minimized_flag(["status"]) == (False, ["status"])
+
+
+def test_extract_minimized_flag_isolada():
+    assert extract_minimized_flag(["--minimized"]) == (True, [])
+
+
+def test_extract_minimized_flag_antes_do_subcomando():
+    assert extract_minimized_flag(["--minimized", "status"]) == (True, ["status"])
+
+
+def test_extract_minimized_flag_depois_do_subcomando():
+    assert extract_minimized_flag(["status", "--minimized"]) == (True, ["status"])
+
+
+def test_extract_minimized_flag_combinada_com_json():
+    assert extract_minimized_flag(["status", "--minimized", "--json"]) == (
+        True,
+        ["status", "--json"],
+    )
+
+
+def test_extract_minimized_flag_nao_afeta_parsing_do_subcomando_restante():
+    _, argv = extract_minimized_flag(["status", "--minimized", "--json"])
+    parser = build_parser()
+
+    args = parser.parse_args(argv)
+
+    assert args.command == "status"
     assert args.json is True

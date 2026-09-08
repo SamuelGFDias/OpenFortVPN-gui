@@ -14,6 +14,19 @@ from cli.formatting import format_human
 KNOWN_COMMANDS = frozenset({"status", "connect", "disconnect"})
 
 
+def extract_minimized_flag(argv: list[str]) -> tuple[bool, list[str]]:
+    """Extrai `--minimized` de `argv`, em qualquer posição, antes de qualquer outro parse.
+
+    Usado pelo entrypoint para decidir o modo de inicialização da GUI (ver
+    `specs/002-background-startup/research.md` §1) sem interferir na decisão CLI vs GUI
+    (`is_cli_invocation()`) nem nos subparsers de `status`/`connect`/`disconnect` — nenhum deles
+    reconhece `--minimized`, então a flag precisa ser removida de `argv` antes de chegar a eles.
+    """
+    if "--minimized" not in argv:
+        return False, argv
+    return True, [arg for arg in argv if arg != "--minimized"]
+
+
 def is_cli_invocation(argv: list[str]) -> bool:
     """True quando `argv` começa por um subcomando reconhecido da CLI.
 

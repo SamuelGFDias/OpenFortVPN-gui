@@ -4,15 +4,17 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.realpath(__file__)))
 
-from cli.dispatch import is_cli_invocation
+from cli.dispatch import extract_minimized_flag, is_cli_invocation
 
 if __name__ == "__main__":
-    if is_cli_invocation(sys.argv[1:]):
+    minimized, argv = extract_minimized_flag(sys.argv[1:])
+
+    if is_cli_invocation(argv):
         from cli.dispatch import main as cli_main
 
-        sys.exit(cli_main(sys.argv[1:]))
+        sys.exit(cli_main(argv))
 
     from ui.application import VpnApp
 
-    app = VpnApp()
+    app = VpnApp(minimized=minimized)
     app.run(None)

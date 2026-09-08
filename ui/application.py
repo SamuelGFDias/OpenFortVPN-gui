@@ -32,8 +32,12 @@ ICON_OFF = "network-offline"
 
 
 class VpnApp(Gtk.Application):
-    def __init__(self, application_id: str = "local.openfortivpn.gui") -> None:
+    def __init__(
+        self, application_id: str = "local.openfortivpn.gui", minimized: bool = False
+    ) -> None:
         super().__init__(application_id=application_id)
+
+        self._minimized = minimized
 
         self._profile_source = FilesystemProfileSource()
         self._controller = build_controller()
@@ -122,7 +126,8 @@ class VpnApp(Gtk.Application):
 
         self._refresh_history()
         self._render()
-        self.win.show_all()
+        if not self._minimized:
+            self.win.show_all()
         GLib.timeout_add_seconds(1, self._tick)
 
     def _resolve_css(self, name: str) -> bytes:
