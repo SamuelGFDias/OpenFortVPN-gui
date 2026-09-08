@@ -12,8 +12,11 @@
  * invocação da CLI está em andamento.
  */
 import QtQuick
+import QtQuick.Layouts
+import QtQuick.Controls as QQC2
 
 import org.kde.plasma.plasmoid
+import org.kde.kirigami as Kirigami
 
 PlasmoidItem {
     id: root
@@ -44,11 +47,32 @@ PlasmoidItem {
         onClicked: root.handleClicked()
     }
 
-    fullRepresentation: PowerButtonVisual {
-        implicitWidth: 64
-        implicitHeight: 64
-        state: root.widgetState
-        onClicked: root.handleClicked()
+    fullRepresentation: ColumnLayout {
+        implicitWidth: Kirigami.Units.gridUnit * 10
+        implicitHeight: Kirigami.Units.gridUnit * 8
+        spacing: Kirigami.Units.smallSpacing
+
+        Item { Layout.fillHeight: true }
+
+        PowerButtonVisual {
+            Layout.preferredWidth: 64
+            Layout.preferredHeight: 64
+            Layout.alignment: Qt.AlignHCenter
+            state: root.widgetState
+            onClicked: root.handleClicked()
+        }
+
+        QQC2.Label {
+            Layout.fillWidth: true
+            Layout.alignment: Qt.AlignHCenter
+            visible: root.widgetState === "error"
+            text: root.errorDetail
+            color: Kirigami.Theme.negativeTextColor
+            wrapMode: Text.WordWrap
+            horizontalAlignment: Text.AlignHCenter
+        }
+
+        Item { Layout.fillHeight: true }
     }
 
     // Poll periódico de leitura (FR-004): mantém o widget refletindo mudanças feitas por fora

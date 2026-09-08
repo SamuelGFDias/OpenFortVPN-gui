@@ -20,6 +20,12 @@ import "." as Widget
 Kirigami.FormLayout {
     id: page
 
+    property string title: ""
+    property bool cfg_UseDefaultProfile: true
+    property bool cfg_UseDefaultProfileDefault: true
+    property string cfg_FixedProfile: ""
+    property string cfg_FixedProfileDefault: ""
+
     ListModel {
         id: profileListModel
     }
