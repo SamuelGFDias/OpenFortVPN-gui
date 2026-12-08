@@ -25,6 +25,38 @@ Um atalho `.desktop` (`Exec=~/.local/bin/openfortivpn-gui`) pode ser criado em
 - A aba "Histórico" lista as últimas conexões (retidas por 7 dias).
 - O perfil ativo é lembrado entre execuções (`~/.config/openfortivpn-gui/state.json`).
 
+## Windows
+
+No Windows a interface é um ícone perto do relógio: um clique conecta, outro desconecta
+(cinza: desconectada; laranja: conectando; verde: conectada; vermelho: erro). O túnel usa o
+[OpenConnect](https://www.infradead.org/openconnect/) v9.21 com o protocolo `fortinet`.
+
+Requisitos: Python 3 e os arquivos do OpenConnect v9.21 oficial para Windows (o instalador
+confere cada arquivo contra `windows/openconnect-v9.21.sha256`).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\install.ps1
+```
+
+O instalador procura o OpenConnect em `%LOCALAPPDATA%\openconnect-teste\app` (outra pasta:
+`-OpenConnectDir`). Use `-IniciarComWindows` para o ícone abrir no logon. Ele:
+
+1. cria o ambiente Python em `.venv` (a pasta do projeto não pode mudar de lugar depois);
+2. pede os dados do perfil (ou usa os `.conf` de `~\.config\openfortivpn-gui\profiles\`),
+   confirma o certificado do servidor e guarda a senha no Gerenciador de Credenciais;
+3. com uma confirmação de administrador, instala o componente elevado e a tarefa agendada;
+4. cria o atalho no menu Iniciar e abre o ícone.
+
+Rode de novo depois de criar um perfil, trocar a senha ou atualizar o projeto (feche o ícone
+antes). Para remover: `powershell -ExecutionPolicy Bypass -File windows\uninstall.ps1`.
+
+Se o certificado do servidor mudar, a conexão é recusada: confirme a troca com o administrador
+da VPN, apague a linha `trusted-cert` do perfil e rode o instalador.
+
+A linha de comando abaixo também funciona: `.venv\Scripts\python.exe openfortivpn-gui status`.
+O log da conexão fica em `%ProgramData%\OpenFortVPN-gui\openconnect.log`. Decisões e limites em
+`specs/004-windows-tray/`.
+
 ## Uso via linha de comando
 
 Além da GUI, `openfortivpn-gui` também funciona como CLI programática, com três subcomandos.

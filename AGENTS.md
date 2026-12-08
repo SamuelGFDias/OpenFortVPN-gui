@@ -201,6 +201,23 @@ já existente via `xvfb-run`, se disponível), ativa a `VpnApp` real com
 salva um screenshot PNG da janela principal. Não conecta nenhuma VPN de verdade — só renderiza
 a UI. Útil para verificar mudanças de CSS/layout sem precisar de display físico.
 
+## Windows (`services/windows/`, `ui_windows/`, `windows/`)
+
+Interface de bandeja equivalente ao widget do KDE (feature `004-windows-tray`; decisões,
+proteções do componente elevado e desvios da constitution em `specs/004-windows-tray/plan.md`).
+`cli/wiring.build_controller()` escolhe as implementações por `sys.platform`.
+
+- `services/windows/openconnect_backend.py` — `VpnBackend`: autentica sem elevação e aciona a
+  tarefa agendada com o cookie. Falhas antes de haver processo levantam `VpnStartError`, que o
+  controller transforma em `connect_failed`.
+- `services/windows/adapter_tunnel_detector.py` — só observa o adaptador `OpenFortVPN`.
+- `ui_windows/tray_session.py` (lógica, testada) e `ui_windows/tray.py` (`pystray`, validada à
+  mão). Todo acesso ao controller passa por uma única thread.
+- `windows/vpn-helper.ps1` — roda elevado: trate qualquer entrada vinda do usuário como não
+  confiável e mantenha o arquivo em ASCII. Nomes e caminhos precisam bater com
+  `services/windows/paths.py` e `windows/install.ps1`.
+- Três testes de permissões/caminhos POSIX já falhavam no Windows antes desta feature.
+
 ## Widget de Plasma (`plasma-widget/`)
 
 Componente independente (issue/feature `003-kde-plasma-widget`): um plasmoid nativo do KDE

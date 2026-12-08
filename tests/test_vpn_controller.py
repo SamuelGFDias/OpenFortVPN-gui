@@ -6,6 +6,7 @@ from core.interfaces.vpn_backend import VpnBackend
 from core.models.connect_outcome import ConnectOutcome
 from core.models.connection_session import ConnectionSession
 from core.models.connection_state import ConnectionState
+from core.models.vpn_start_error import VpnStartError
 
 
 class FakeVpnBackend(VpnBackend):
@@ -422,3 +423,23 @@ def test_start_connection_usa_resolve_path_do_profile_source():
     controller.start_connection()
 
     assert backend.start_calls == ["/etc/openfortivpn/matriz.conf"]
+
+
+def test_start_connection_com_erro_do_backend_volta_para_disconnected():
+    class FailingBackend(FakeVpnBackend):
+        def start(self, profile_path):
+            raise VpnStartError("senha não cadastrada")
+
+    controller = VpnController(
+        FailingBackend(),
+        FakeTunnelStateDetector(),
+        FakeProfileSource(("matriz.conf",)),
+        FakeAppStateStore(),
+        FakeHistoryStore(),
+    )
+
+    events = controller.start_connection()
+
+    assert [(e.kind, e.reason) for e in events] == [("connect_failed", "senha não cadastrada")]
+    assert controller.state == ConnectionState.DISCONNECTED
+    assert controller.session is None

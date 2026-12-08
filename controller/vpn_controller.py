@@ -8,6 +8,7 @@ from core.models.connection_session import ConnectionSession
 from core.models.connection_state import ConnectionState
 from core.models.controller_event import ControllerEvent
 from core.models.history_record import HistoryRecord
+from core.models.vpn_start_error import VpnStartError
 
 STOP_GRACE_SECONDS = 3.0
 
@@ -87,7 +88,11 @@ class VpnController:
         self._app_state_store.save_last_profile(self._selected_profile)
         self._pending_baseline = self._detector.snapshot()
         profile_path = self._profile_source.resolve_path(self._selected_profile)
-        pid = self._backend.start(profile_path)
+        try:
+            pid = self._backend.start(profile_path)
+        except VpnStartError as exc:
+            self._pending_baseline = frozenset()
+            return [ControllerEvent(kind="connect_failed", reason=str(exc))]
         self._session = ConnectionSession(profile=self._selected_profile, pid=pid)
         self._state = ConnectionState.CONNECTING
         return []
