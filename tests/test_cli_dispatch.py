@@ -117,3 +117,14 @@ def test_extract_minimized_flag_nao_afeta_parsing_do_subcomando_restante():
 
     assert args.command == "status"
     assert args.json is True
+
+
+def test_version_e_tratado_pela_cli(capsys):
+    from core.version import __version__
+
+    assert is_cli_invocation(["--version"]) is True
+    try:
+        main(["--version"])
+    except SystemExit as exc:
+        assert exc.code == 0
+    assert __version__ in capsys.readouterr().out

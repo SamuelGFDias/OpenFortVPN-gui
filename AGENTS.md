@@ -11,8 +11,9 @@ interna sim.
 
 ## Estrutura
 
-- `openfortivpn-gui` — shim fino de entrypoint: só faz `sys.path.insert` do diretório do
-  próprio arquivo, `from ui.application import VpnApp` e `app.run(None)`. Não tem lógica própria.
+- `openfortivpn-gui` — shim fino de entrypoint: faz `sys.path.insert` do diretório do próprio
+  arquivo e escolhe entre CLI (`cli.dispatch`), bandeja do Windows (`ui_windows.tray`) ou GUI GTK
+  (`ui.application.VpnApp`). Não tem lógica própria. A versão fica em `core/version.py`.
 - `core/interfaces/` — contratos ABC que desacoplam o controller de implementação concreta:
   `VpnBackend` (iniciar/parar o processo openfortivpn), `TunnelStateDetector` (detectar
   interface de túnel ativa), `ProfileSource` (listar perfis disponíveis, resolver o caminho
@@ -57,12 +58,13 @@ interna sim.
   — bloqueia fazendo *polling* de `controller.tick()` a cada 1s até confirmar ou até o timeout —,
   `disconnect_command()`), `formatting.py` (serializa `StatusPayload`/`ErrorPayload` e formata
   texto legível em PT-BR para o modo sem `--json`). Nenhum módulo de `cli/` importa `gi`/`Gtk`.
-- `tests/` — suíte pytest (130 testes) cobrindo `core/models`, `services`, `controller` e `cli/`
+- `tests/` — suíte pytest cobrindo `core/models`, `services`, `controller` e `cli/`
   com fakes/dublês (via `CommandRunner` e os contratos ABC). A camada `ui/` (GTK/AppIndicator) não
   é testada automaticamente — validação é por smoke test manual (`dev/render_smoke.sh`).
 - `requirements.txt` (dependências de runtime) / `requirements/dev.txt` (+ pytest) / `pytest.ini`.
 - `README.md` — instalação e uso.
-- Instalado via symlink em `~/.local/bin/openfortivpn-gui` (fora deste repo, não versionado).
+- Instalado via symlink em `~/.local/bin/openfortivpn-gui` (o `linux/install.sh` da release faz
+  isso a partir de `~/.local/share/openfortivpn-gui`).
 
 ## Arquitetura / fluxo
 
@@ -216,7 +218,25 @@ proteções do componente elevado e desvios da constitution em `specs/004-window
 - `windows/vpn-helper.ps1` — roda elevado: trate qualquer entrada vinda do usuário como não
   confiável e mantenha o arquivo em ASCII. Nomes e caminhos precisam bater com
   `services/windows/paths.py` e `windows/install.ps1`.
-- Três testes de permissões/caminhos POSIX já falhavam no Windows antes desta feature.
+- `windows/bootstrap.ps1` — modelo do instalador de uma linha (`install-windows.ps1` da release):
+  instala Python se faltar, baixa app e OpenConnect conferindo hashes, copia para
+  `%LOCALAPPDATA%\Programs\OpenFortVPN-gui` e chama `windows/install.ps1`.
+- `tests/test_vpn_helper.py` roda o componente elevado de verdade (só no Windows) com pedidos
+  forjados.
+
+## Release e repositório
+
+- `tools/build_release.py vX.Y.Z` monta `dist/`: código (`git archive`, respeitando
+  `export-ignore` do `.gitattributes`), pacote do OpenConnect (artefato oficial fixado por hash,
+  NSIS extraído com `7z`, cada arquivo conferido contra o manifesto, licenças e `NOTICE.txt`;
+  se o artefato do GitLab expirar, reaproveita o pacote da release anterior), instaladores com
+  `@MARCADORES@` preenchidos (tag, repositório, nomes e hashes) e `SHA256SUMS`. Exige que a tag
+  bata com `core/version.py` e tenha seção no `CHANGELOG.md`.
+- `.github/workflows/ci.yml`: testes no Ubuntu (com GTK reais, sob `xvfb-run`) e no Windows,
+  shellcheck do instalador Linux e sintaxe dos `.ps1`. `release.yml`: em tag `v*.*.*`, roda a CI
+  e publica a release com `gh release create`.
+- `linux/install.sh` e `windows/bootstrap.ps1` são modelos: não funcionam direto do repositório.
+- Processo de versão em `CONTRIBUTING.md`; modelo de ameaça em `SECURITY.md`.
 
 ## Widget de Plasma (`plasma-widget/`)
 

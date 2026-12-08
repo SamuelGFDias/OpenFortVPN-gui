@@ -1,5 +1,8 @@
 import os
 import stat
+import sys
+
+import pytest
 
 from services.filesystem_profile_writer import FilesystemProfileWriter
 
@@ -13,6 +16,7 @@ def test_save_profile_cria_arquivo_com_conteudo(tmp_path):
     assert open(path).read() == "host = vpn.example.com\nport = 443\n"
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="o Windows não aplica permissões POSIX")
 def test_save_profile_cria_diretorio_e_arquivo_com_permissoes_restritas(tmp_path):
     profile_dir = tmp_path / "profiles"
     writer = FilesystemProfileWriter(profile_dir=str(profile_dir))

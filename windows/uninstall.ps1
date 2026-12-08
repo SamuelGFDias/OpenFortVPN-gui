@@ -45,4 +45,4 @@ foreach ($folder in 'Programs', 'Startup') {
     $shortcut = Join-Path ([Environment]::GetFolderPath($folder)) "$AppName.lnk"
     if (Test-Path -LiteralPath $shortcut) { Remove-Item -LiteralPath $shortcut -Force }
 }
-Write-Host 'Removido. A pasta do projeto, os perfis e o OpenConnect original continuam no lugar.' -ForegroundColor Green
+Write-Host "Removido. Os perfis (~/.config/openfortivpn-gui) e a pasta do app ($repo) continuam no lugar; apague-os se quiser." -ForegroundColor Green

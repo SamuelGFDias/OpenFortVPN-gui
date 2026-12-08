@@ -1,0 +1,42 @@
+name: Release
+
+# Publicar uma versão: atualize core/version.py e o CHANGELOG.md, faça commit e então
+#   git tag v1.2.3 && git push origin v1.2.3
+# A release só é criada se a CI passar e a tag bater com a versão e o changelog.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    name: Publicar release
+    needs: ci
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Montar arquivos
+        run: |
+          command -v 7z >/dev/null || { sudo apt-get update && sudo apt-get install -y p7zip-full; }
+          python3 tools/build_release.py "$GITHUB_REF_NAME"
+
+      - name: Publicar no GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file release-notes.md \
+            --verify-tag

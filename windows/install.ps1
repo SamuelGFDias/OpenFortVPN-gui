@@ -1,13 +1,16 @@
 ﻿# Instala o botão da VPN no Windows.
 #
-# Uso:  powershell -ExecutionPolicy Bypass -File windows\install.ps1 [-IniciarComWindows]
+# Uso:  powershell -ExecutionPolicy Bypass -File windows\install.ps1 [-OpenConnectDir <pasta>] [-IniciarComWindows]
+#
+# Normalmente é chamado pelo instalador de uma linha (install-windows.ps1 da release). Para
+# instalar à mão, extraia o openconnect-*-win64.zip da release na pasta "openconnect" do projeto.
 #
 # Como usuário comum: cria o ambiente Python, cadastra perfil/senha e cria os atalhos.
 # Com uma única confirmação de administrador (UAC): copia o OpenConnect e o componente
 # elevado para "Program Files" e registra a tarefa agendada que cria o túnel.
 # Para desfazer: windows\uninstall.ps1
 param(
-    [string]$OpenConnectDir = "$env:LOCALAPPDATA\openconnect-teste\app",
+    [string]$OpenConnectDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'openconnect'),
     [switch]$IniciarComWindows,
     [switch]$FaseAdmin,
     [string]$DadosAdmin
@@ -144,6 +147,9 @@ if ($FaseAdmin) {
 }
 
 Write-Host '1/4 Conferindo o OpenConnect...'
+if (-not (Test-Path -LiteralPath $OpenConnectDir)) {
+    throw "OpenConnect não encontrado em $OpenConnectDir. Baixe o openconnect-*-win64.zip da release e extraia nessa pasta (ou use -OpenConnectDir)."
+}
 $OpenConnectDir = (Resolve-Path -LiteralPath $OpenConnectDir).Path
 Test-OpenConnectFiles $OpenConnectDir
 

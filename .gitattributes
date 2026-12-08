@@ -1,0 +1,12 @@
+* text=auto
+
+# Executáveis e scripts POSIX precisam de LF mesmo em clones no Windows.
+openfortivpn-gui text eol=lf
+*.sh text eol=lf
+*.py text eol=lf
+
+# Fora dos arquivos da release (git archive): só servem para desenvolver o projeto.
+.claude/ export-ignore
+.specify/ export-ignore
+.github/ export-ignore
+.gitattributes export-ignore

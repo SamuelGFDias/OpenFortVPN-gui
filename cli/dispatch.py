@@ -10,6 +10,7 @@ import json
 
 from cli import commands, wiring
 from cli.formatting import format_human
+from core.version import __version__
 
 KNOWN_COMMANDS = frozenset({"status", "connect", "disconnect"})
 
@@ -34,7 +35,7 @@ def is_cli_invocation(argv: list[str]) -> bool:
     `from ui.application import VpnApp` (que puxa GTK) — sem argumentos, ou com um
     argumento não reconhecido, cai no comportamento atual (abre a GUI).
     """
-    return bool(argv) and argv[0] in KNOWN_COMMANDS
+    return bool(argv) and (argv[0] in KNOWN_COMMANDS or argv[0] == "--version")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -42,6 +43,7 @@ def build_parser() -> argparse.ArgumentParser:
         prog="openfortivpn-gui",
         description="Interface gráfica e CLI para gerenciar túneis openfortivpn.",
     )
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     status_parser = subparsers.add_parser(
