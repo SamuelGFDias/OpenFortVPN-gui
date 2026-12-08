@@ -194,10 +194,15 @@ def render(template: Path, out: Path, values: dict[str, str]) -> None:
     leftover = re.findall(r"@[A-Z0-9_]+@", text)
     if leftover:
         raise BuildError(f"{template.name}: marcadores não preenchidos: {sorted(set(leftover))}")
-    data = text.encode("utf-8")
     if out.suffix == ".ps1":
-        # Windows PowerShell 5.1 só lê UTF-8 corretamente com BOM.
-        data = b"\xef\xbb\xbf" + data
+        # Baixado com `irm`, o texto chega sem informação de codificação: um BOM vira lixo
+        # antes do `param` e acentos se corrompem. Só ASCII funciona em todos os casos.
+        try:
+            data = text.encode("ascii")
+        except UnicodeEncodeError as exc:
+            raise BuildError(f"{template.name} precisa ser ASCII puro: {exc}") from None
+    else:
+        data = text.encode("utf-8")
     out.write_bytes(data)
 
 

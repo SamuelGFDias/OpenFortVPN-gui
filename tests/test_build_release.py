@@ -26,10 +26,11 @@ def test_instaladores_ficam_totalmente_preenchidos(tmp_path, template):
     out = tmp_path / Path(template).name
     build_release.render(ROOT / template, out, VALUES)
 
-    text = out.read_bytes().decode("utf-8-sig")
+    data = out.read_bytes()
+    assert not data.startswith(b"\xef\xbb\xbf")
+    text = data.decode("ascii" if out.suffix == ".ps1" else "utf-8")  # irm | iex exige ASCII
     assert "@" + "VERSION@" not in text
     assert "v9.9.9" in text and "dono/repo" in text
-    assert out.read_bytes().startswith(b"\xef\xbb\xbf") == (out.suffix == ".ps1")
 
 
 def test_marcador_sem_valor_interrompe(tmp_path):

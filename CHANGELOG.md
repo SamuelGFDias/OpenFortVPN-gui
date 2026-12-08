@@ -6,6 +6,14 @@ Todas as mudanças relevantes deste projeto ficam registradas aqui. O formato se
 
 ## [Não lançado]
 
+## [1.0.1] - 2026-12-08
+
+### Corrigido
+
+- O instalador de uma linha do Windows (`irm ... | iex`) falhava na primeira linha e ignorava
+  `-IniciarComWindows`: o arquivo tinha BOM e acentos, que o `irm` não decodifica. Agora ele é
+  ASCII puro, e a montagem da release recusa um instalador `.ps1` que não seja.
+
 ## [1.0.0] - 2026-12-08
 
 Primeira versão publicada.
@@ -24,5 +32,6 @@ Primeira versão publicada.
 - Instaladores de uma linha para Windows e Linux, publicados em cada release com hashes
   conferidos.
 
-[Não lançado]: https://github.com/SamuelGFDias/OpenFortVPN-gui/compare/v1.0.0...HEAD
+[Não lançado]: https://github.com/SamuelGFDias/OpenFortVPN-gui/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/SamuelGFDias/OpenFortVPN-gui/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/SamuelGFDias/OpenFortVPN-gui/releases/tag/v1.0.0
